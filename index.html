@@ -8,13 +8,13 @@
     :root {
       --bg-1: #09131d;
       --bg-2: #122838;
-      --card: rgba(13, 24, 34, 0.9);
-      --border: rgba(255, 255, 255, 0.14);
+      --card: rgba(13, 24, 34, 0.88);
+      --border: rgba(255, 255, 255, 0.16);
       --gold: #ffd166;
       --red: #ef476f;
       --green: #06d6a0;
       --text: #f4f7fb;
-      --muted: #b8c7d4;
+      --muted: #c8d6e2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,7 +26,9 @@
       padding: 20px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
+      background:
+        linear-gradient(rgba(7, 15, 24, 0.52), rgba(7, 15, 24, 0.68)),
+        url("./bg.jpg") center / cover no-repeat fixed;
       overflow-x: hidden;
     }
 
@@ -64,15 +66,15 @@
 
     .audio-btn {
       position: fixed;
-      top: 38px;
-      right: 16px;
+      top: 42px;
+      right: 12px;
       z-index: 10;
-      background: rgba(13, 24, 34, 0.9);
+      background: rgba(13, 24, 34, 0.92);
       border: 1px solid var(--border);
       color: var(--gold);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       backdrop-filter: blur(8px);
@@ -83,7 +85,7 @@
       z-index: 3;
       width: min(460px, 100%);
       text-align: center;
-      padding: 36px 0 28px;
+      padding: 64px 0 28px;
     }
 
     .countdown-box {
@@ -93,7 +95,7 @@
       padding: 18px 14px;
       margin-bottom: 22px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
     }
 
     .countdown-label {
@@ -102,6 +104,7 @@
       letter-spacing: 1.2px;
       color: var(--muted);
       margin-bottom: 10px;
+      padding-right: 78px;
     }
 
     .timer {
@@ -111,7 +114,7 @@
     }
 
     .unit {
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.08);
       border-radius: 12px;
       padding: 10px 4px;
     }
@@ -247,7 +250,8 @@
     }
 
     .status-text {
-      color: var(--muted);
+      color: var(--text);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
       font-size: 0.92rem;
       min-height: 22px;
     }
@@ -268,14 +272,15 @@
 
     .owner-box {
       margin-top: 16px;
-      background: rgba(13, 24, 34, 0.72);
-      border: 1px dashed rgba(255, 255, 255, 0.16);
+      background: rgba(13, 24, 34, 0.84);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 12px;
       display: flex;
       gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
+      backdrop-filter: blur(8px);
     }
 
     .owner-box input {
@@ -283,7 +288,7 @@
       padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       font-size: 0.88rem;
       outline: none;
@@ -308,7 +313,7 @@
       padding: 26px 20px;
       margin-top: 16px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
       animation: popIn 0.5s ease;
     }
     .letter-card.show { display: block; }
@@ -430,8 +435,8 @@
     const CONFIG = {
       targetISO: "2026-12-25T00:00:00+08:00",
       ownerKey: "damonvxx",
-      bgMusic: "./bg.mp3",     // Music sa unang pagbukas ng link
-      giftMusic: "./gift.mp3", // Music sa loob ng gift box
+      bgMusic: "./bg.mp3",
+      giftMusic: "./gift.mp3",
       to: "To: Friends & Family",
       message: "Merry Christmas!\n\nSalamat sa lahat ng memories at suporta ngayong taon. Wishing you peace, good health, at mas maraming blessings ngayong Pasko.",
       from: "- From Jared"
@@ -467,7 +472,7 @@
     bgAudio.volume = 0.45;
     giftAudio.volume = 0.75;
 
-    let activeTrack = "bg"; // "bg" | "gift"
+    let activeTrack = "bg";
     let muted = false;
     let bgStarted = false;
 
@@ -498,7 +503,6 @@
       syncAudioBtn();
     }
 
-    // Subukang i-start ang bg music sa unang interaction ng user
     function unlockBgOnce() {
       if (bgStarted || opened || muted) return;
       playTrack("bg");
