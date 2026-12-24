@@ -8,7 +8,7 @@
     :root {
       --bg-1: #09131d;
       --bg-2: #122838;
-      --card: rgba(13, 24, 34, 0.88);
+      --card: rgba(13, 24, 34, 0.9);
       --border: rgba(255, 255, 255, 0.14);
       --gold: #ffd166;
       --red: #ef476f;
@@ -27,7 +27,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
       background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
-      overflow: hidden;
+      overflow-x: hidden;
     }
 
     .lights {
@@ -67,7 +67,7 @@
       top: 38px;
       right: 16px;
       z-index: 10;
-      background: rgba(13, 24, 34, 0.85);
+      background: rgba(13, 24, 34, 0.88);
       border: 1px solid var(--border);
       color: var(--gold);
       padding: 8px 14px;
@@ -81,17 +81,17 @@
     .container {
       position: relative;
       z-index: 3;
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       text-align: center;
+      padding: 36px 0 28px;
     }
 
-    /* Countdown */
     .countdown-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       backdrop-filter: blur(12px);
       box-shadow: 0 16px 40px rgba(0,0,0,0.35);
     }
@@ -130,13 +130,12 @@
       text-transform: uppercase;
     }
 
-    /* Gift Box */
     .gift-stage {
       position: relative;
-      height: 210px;
+      height: 200px;
       display: grid;
       place-items: center;
-      margin: 8px 0 18px;
+      margin: 6px 0 14px;
       cursor: pointer;
       user-select: none;
     }
@@ -148,13 +147,8 @@
       transition: transform 0.25s ease;
     }
 
-    .gift-stage.locked .gift-box {
-      filter: grayscale(0.25);
-    }
-
-    .gift-stage.shake .gift-box {
-      animation: shake 0.4s ease;
-    }
+    .gift-stage.locked .gift-box { filter: grayscale(0.25); }
+    .gift-stage.shake .gift-box { animation: shake 0.4s ease; }
 
     @keyframes shake {
       0%, 100% { transform: rotate(0); }
@@ -270,57 +264,107 @@
       cursor: pointer;
       display: none;
     }
+    .open-btn.show { display: inline-block; }
 
-    .open-btn.show {
-      display: inline-block;
+    .owner-box {
+      margin-top: 16px;
+      background: rgba(13, 24, 34, 0.72);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
-    /* Letter / Message Modal */
+    .owner-box input {
+      flex: 1 1 170px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .owner-box button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: #071319;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
     .letter-card {
       display: none;
       background: var(--card);
       border: 1px solid rgba(255, 209, 102, 0.35);
       border-radius: 22px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       margin-top: 16px;
       backdrop-filter: blur(12px);
       box-shadow: 0 24px 60px rgba(0,0,0,0.5);
       animation: popIn 0.5s ease;
     }
-
-    .letter-card.show {
-      display: block;
-    }
+    .letter-card.show { display: block; }
 
     @keyframes popIn {
       from { opacity: 0; transform: translateY(16px) scale(0.96); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .letter-card h2 {
-      color: var(--gold);
-      font-size: 1.6rem;
-      margin-bottom: 8px;
-    }
-
-    .letter-to {
-      color: var(--green);
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
+    .letter-card h2 { color: var(--gold); font-size: 1.6rem; margin-bottom: 6px; }
+    .letter-to { color: var(--green); font-weight: 700; margin-bottom: 14px; }
     .letter-body {
       color: var(--text);
       line-height: 1.7;
       font-size: 0.98rem;
       white-space: pre-line;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .letter-from {
-      color: var(--gold);
-      font-style: italic;
-      font-weight: 600;
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .gallery img.span-2 {
+      grid-column: span 2;
+      height: 155px;
+    }
+
+    .letter-from { color: var(--gold); font-style: italic; font-weight: 600; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .lightbox.show { display: grid; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 14px;
     }
   </style>
 </head>
@@ -332,13 +376,12 @@
   </div>
 
   <canvas id="snow"></canvas>
-
   <button class="music-btn" id="musicBtn" type="button">🎵 Play Music</button>
 
   <main class="container">
     <div class="countdown-box">
       <div class="countdown-label" id="countdownLabel">Countdown to Christmas (Dec 25, 12:00 AM)</div>
-      <div class="timer" id="timer">
+      <div class="timer">
         <div class="unit"><span id="days">00</span><small>Days</small></div>
         <div class="unit"><span id="hours">00</span><small>Hours</small></div>
         <div class="unit"><span id="minutes">00</span><small>Mins</small></div>
@@ -357,27 +400,43 @@
     <p class="status-text" id="statusText">Hindi pa puwedeng buksan hanggang hindi pa Pasko.</p>
     <button class="open-btn" id="openBtn" type="button">🎁 Open Gift</button>
 
+    <div class="owner-box" id="ownerBox">
+      <input id="ownerKeyInput" type="password" placeholder="Owner unlock code..." />
+      <button id="ownerUnlockBtn" type="button">Unlock as Owner</button>
+    </div>
+
     <section class="letter-card" id="letterCard">
       <h2>Merry Christmas!</h2>
       <div class="letter-to" id="letterTo">To: Friends &amp; Family</div>
       <p class="letter-body" id="letterBody"></p>
+
+      <div class="gallery" id="gallery">
+        <img src="./1796025845722.jpg" alt="Photo 1" />
+        <img src="./1796532679229.jpg" alt="Photo 2" />
+        <img src="./1797327080793.jpg" alt="Photo 3" />
+        <img src="./1797513813250.jpg" alt="Photo 4" />
+        <img class="span-2" src="./Messenger_creation_D9B4F484-A8E0-4646-8768-49FE481399D1.webp" alt="Photo 5" />
+      </div>
+
       <div class="letter-from" id="letterFrom">- From Jared</div>
     </section>
   </main>
 
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Preview" />
+  </div>
+
   <script>
-    // ==========================================
-    // I-EDIT DITO ANG PERSONAL MESSAGE MO
-    // ==========================================
     const CONFIG = {
-      // Eksaktong pagpasok ng Pasko (Philippine Time)
       targetISO: "2026-12-25T00:00:00+08:00",
+      ownerKey: "jared-xmas-2026", // Palitan mo ng sarili mong secret code
       to: "To: Friends & Family",
-      message: `Merry Christmas!\n\nSalamat sa lahat ng memories at suporta ngayong taon. Wishing you peace, good health, at mas maraming blessings ngayong Pasko at sa darating na Bagong Taon.`,
+      message: "Merry Christmas!\n\nSalamat sa lahat ng memories at suporta ngayong taon. Wishing you peace, good health, at mas maraming blessings ngayong Pasko.",
       from: "- From Jared"
     };
 
     const TARGET_TIME = new Date(CONFIG.targetISO).getTime();
+    const OWNER_STORAGE_KEY = "xmas_owner_unlocked_2026";
 
     const daysEl = document.getElementById("days");
     const hoursEl = document.getElementById("hours");
@@ -389,51 +448,71 @@
     const openBtn = document.getElementById("openBtn");
     const letterCard = document.getElementById("letterCard");
     const countdownLabel = document.getElementById("countdownLabel");
+    const ownerKeyInput = document.getElementById("ownerKeyInput");
+    const ownerUnlockBtn = document.getElementById("ownerUnlockBtn");
+    const ownerBox = document.getElementById("ownerBox");
 
     document.getElementById("letterTo").textContent = CONFIG.to;
     document.getElementById("letterBody").textContent = CONFIG.message;
     document.getElementById("letterFrom").textContent = CONFIG.from;
 
-    let unlocked = false;
+    let timeUnlocked = false;
+    let ownerUnlocked = false;
     let opened = false;
 
-    function pad(n) {
-      return String(n).padStart(2, "0");
+    // Pwede ring i-unlock via URL: ?owner=YOUR_CODE
+    const urlOwner = new URLSearchParams(window.location.search).get("owner");
+    if (urlOwner && urlOwner === CONFIG.ownerKey) {
+      ownerUnlocked = true;
+      localStorage.setItem(OWNER_STORAGE_KEY, "1");
+    } else if (localStorage.getItem(OWNER_STORAGE_KEY) === "1") {
+      ownerUnlocked = true;
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function refreshLockUI() {
+      const canOpen = timeUnlocked || ownerUnlocked;
+      if (canOpen) {
+        giftStage.classList.remove("locked");
+        lockBadge.textContent = ownerUnlocked && !timeUnlocked ? "🔓 Owner Unlocked" : "🎉 Ready to Open!";
+        if (!opened) {
+          statusText.textContent = "Puwede mo nang buksan ang regalo!";
+          openBtn.classList.add("show");
+        }
+        if (ownerUnlocked) ownerBox.style.display = "none";
+      } else {
+        giftStage.classList.add("locked");
+        lockBadge.textContent = "🔒 Locked until Dec 25";
+        if (!opened) {
+          statusText.textContent = "Hindi pa puwedeng buksan hanggang hindi pa Pasko.";
+          openBtn.classList.remove("show");
+        }
+      }
     }
 
     function updateCountdown() {
-      const now = Date.now();
-      const diff = TARGET_TIME - now;
-
+      const diff = TARGET_TIME - Date.now();
       if (diff <= 0) {
-        unlocked = true;
+        timeUnlocked = true;
         daysEl.textContent = "00";
         hoursEl.textContent = "00";
         minsEl.textContent = "00";
         secsEl.textContent = "00";
         countdownLabel.textContent = "🎄 It's Christmas!";
-        giftStage.classList.remove("locked");
-        lockBadge.textContent = "🎉 Ready to Open!";
-        if (!opened) {
-          statusText.textContent = "Puwede mo nang buksan ang regalo!";
-          openBtn.classList.add("show");
-        }
+        refreshLockUI();
         return;
       }
 
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / (1000 * 60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-
-      daysEl.textContent = pad(d);
-      hoursEl.textContent = pad(h);
-      minsEl.textContent = pad(m);
-      secsEl.textContent = pad(s);
+      daysEl.textContent = pad(Math.floor(diff / (1000 * 60 * 60 * 24)));
+      hoursEl.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
+      minsEl.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
+      secsEl.textContent = pad(Math.floor((diff / 1000) % 60));
+      refreshLockUI();
     }
 
     function tryOpenGift() {
-      if (!unlocked) {
+      if (!(timeUnlocked || ownerUnlocked)) {
         giftStage.classList.remove("shake");
         void giftStage.offsetWidth;
         giftStage.classList.add("shake");
@@ -450,57 +529,68 @@
       if (!isPlaying) toggleMusic();
     }
 
+    ownerUnlockBtn.addEventListener("click", () => {
+      if (ownerKeyInput.value.trim() === CONFIG.ownerKey) {
+        ownerUnlocked = true;
+        localStorage.setItem(OWNER_STORAGE_KEY, "1");
+        ownerKeyInput.value = "";
+        refreshLockUI();
+      } else {
+        statusText.textContent = "❌ Maling owner unlock code.";
+      }
+    });
+
     giftStage.addEventListener("click", tryOpenGift);
     openBtn.addEventListener("click", tryOpenGift);
+
+    // Lightbox para ma-zoom ang pictures
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    document.querySelectorAll("#gallery img").forEach((img) => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add("show");
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
 
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
-    // ==========================================
-    // BUILT-IN CHRISTMAS MUSIC (Offline Web Audio)
-    // ==========================================
+    // Built-in Christmas Music (Web Audio)
     const musicBtn = document.getElementById("musicBtn");
     let audioCtx = null;
     let isPlaying = false;
     let musicTimer = null;
-
-    // Melody: We Wish You a Merry Christmas (frequency in Hz, beats)
     const melody = [
       [261.63, 1], [349.23, 1], [349.23, 0.5], [392.00, 0.5], [349.23, 0.5], [329.63, 0.5], [293.66, 1], [293.66, 1],
       [293.66, 1], [392.00, 1], [392.00, 0.5], [440.00, 0.5], [392.00, 0.5], [349.23, 0.5], [329.63, 1], [261.63, 1],
       [261.63, 1], [440.00, 1], [440.00, 0.5], [466.16, 0.5], [440.00, 0.5], [392.00, 0.5], [349.23, 1], [293.66, 1],
       [261.63, 0.5], [261.63, 0.5], [293.66, 1], [392.00, 1], [329.63, 1], [349.23, 2]
     ];
-
     let noteIdx = 0;
 
     function playNextNote() {
       if (!isPlaying || !audioCtx) return;
       const [freq, beats] = melody[noteIdx];
       const dur = beats * 0.42;
-
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
       osc.frequency.value = freq;
-
       gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + dur + 0.02);
-
       noteIdx = (noteIdx + 1) % melody.length;
       musicTimer = setTimeout(playNextNote, dur * 1000);
     }
 
     function toggleMusic() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (isPlaying) {
         isPlaying = false;
         clearTimeout(musicTimer);
@@ -512,16 +602,12 @@
         playNextNote();
       }
     }
-
     musicBtn.addEventListener("click", toggleMusic);
 
-    // ==========================================
-    // SNOWFALL ANIMATION
-    // ==========================================
+    // Snowfall
     const canvas = document.getElementById("snow");
     const ctx = canvas.getContext("2d");
     let flakes = [];
-
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -535,7 +621,6 @@
         a: Math.random() * 0.6 + 0.35
       }));
     }
-
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const f of flakes) {
@@ -544,7 +629,6 @@
         if (f.y > canvas.height) { f.y = -8; f.x = Math.random() * canvas.width; }
         if (f.x > canvas.width) f.x = 0;
         if (f.x < 0) f.x = canvas.width;
-
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
@@ -552,7 +636,6 @@
       }
       requestAnimationFrame(draw);
     }
-
     window.addEventListener("resize", resize);
     resize();
     draw();
