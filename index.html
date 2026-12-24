@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Gift Box</title>
+  <style>
+    :root {
+      --bg-1: #09131d;
+      --bg-2: #122838;
+      --card: rgba(13, 24, 34, 0.88);
+      --border: rgba(255, 255, 255, 0.16);
+      --gold: #ffd166;
+      --red: #ef476f;
+      --green: #06d6a0;
+      --text: #f4f7fb;
+      --muted: #c8d6e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(7, 15, 24, 0.52), rgba(7, 15, 24, 0.68)),
+        url("./bg.jpg") center / cover no-repeat fixed;
+      overflow-x: hidden;
+    }
+
+    .lights {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 16px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bulb {
+      width: 12px; height: 18px;
+      border-radius: 50% 50% 45% 45%;
+      animation: glow 1.8s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: var(--red); box-shadow: 0 0 14px var(--red); animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: var(--gold); box-shadow: 0 0 14px var(--gold); animation-delay: .4s; }
+    .bulb:nth-child(4n+3) { background: var(--green); box-shadow: 0 0 14px var(--green); animation-delay: .8s; }
+    .bulb:nth-child(4n)   { background: #5bc0be; box-shadow: 0 0 14px #5bc0be; animation-delay: 1.2s; }
+
+    @keyframes glow {
+      from { opacity: 0.4; transform: translateY(0); }
+      to   { opacity: 1; transform: translateY(2px); }
+    }
+
+    canvas#snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .audio-btn {
+      position: fixed;
+      top: 42px;
+      right: 12px;
+      z-index: 10;
+      background: rgba(13, 24, 34, 0.92);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .container {
+      position: relative;
+      z-index: 3;
+      width: min(460px, 100%);
+      text-align: center;
+      padding: 64px 0 28px;
+    }
+
+    .countdown-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 14px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    }
+
+    .countdown-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-right: 78px;
+    }
+
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .unit {
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+
+    .unit span {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .unit small {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .gift-stage {
+      position: relative;
+      height: 200px;
+      display: grid;
+      place-items: center;
+      margin: 6px 0 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 150px;
+      height: 130px;
+      transition: transform 0.25s ease;
+    }
+
+    .gift-stage.locked .gift-box { filter: grayscale(0.25); }
+    .gift-stage.shake .gift-box { animation: shake 0.4s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+      75% { transform: rotate(-4deg); }
+    }
+
+    .box-body {
+      position: absolute;
+      bottom: 0;
+      width: 150px;
+      height: 100px;
+      background: linear-gradient(135deg, #d62828, #ef476f);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.45);
+    }
+
+    .box-body::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .box-lid {
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 166px;
+      height: 36px;
+      background: linear-gradient(135deg, #e63946, #ff5d8f);
+      border-radius: 8px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      transform-origin: left bottom;
+      z-index: 2;
+    }
+
+    .box-lid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .bow {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 24px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bow::before, .bow::after {
+      content: "";
+      width: 26px;
+      height: 24px;
+      border: 6px solid var(--gold);
+      border-radius: 50% 50% 0 50%;
+      transform: rotate(25deg);
+    }
+    .bow::after {
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-25deg);
+    }
+
+    .gift-stage.opened .box-lid {
+      transform: translate(-30px, -65px) rotate(-35deg);
+      opacity: 0;
+    }
+
+    .lock-badge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10202e;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    .status-text {
+      color: var(--text);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      font-size: 0.92rem;
+      min-height: 22px;
+    }
+
+    .open-btn {
+      margin-top: 12px;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--red), var(--gold));
+      color: #0b131b;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: none;
+    }
+    .open-btn.show { display: inline-block; }
+
+    .owner-box {
+      margin-top: 16px;
+      background: rgba(13, 24, 34, 0.84);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      backdrop-filter: blur(8px);
+    }
+
+    .owner-box input {
+      flex: 1 1 170px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .owner-box button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: #071319;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .letter-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 22px;
+      padding: 26px 20px;
+      margin-top: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      animation: popIn 0.5s ease;
+    }
+    .letter-card.show { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-card h2 { color: var(--gold); font-size: 1.6rem; margin-bottom: 6px; }
+    .letter-to { color: var(--green); font-weight: 700; margin-bottom: 14px; }
+    .letter-body {
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 0.98rem;
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .gallery img.span-2 {
+      grid-column: span 2;
+      height: 155px;
+    }
+
+    .letter-from { color: var(--gold); font-style: italic; font-weight: 600; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .lightbox.show { display: grid; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lights" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <canvas id="snow"></canvas>
+  <button class="audio-btn" id="audioBtn" type="button">🔊 BG Audio</button>
+
+  <main class="container">
+    <div class="countdown-box">
+      <div class="countdown-label" id="countdownLabel">Countdown to Christmas (Dec 25, 12:00 AM)</div>
+      <div class="timer">
+        <div class="unit"><span id="days">00</span><small>Days</small></div>
+        <div class="unit"><span id="hours">00</span><small>Hours</small></div>
+        <div class="unit"><span id="minutes">00</span><small>Mins</small></div>
+        <div class="unit"><span id="seconds">00</span><small>Secs</small></div>
+      </div>
+    </div>
+
+    <div class="gift-stage locked" id="giftStage">
+      <div class="gift-box">
+        <div class="box-lid"><div class="bow"></div></div>
+        <div class="box-body"></div>
+      </div>
+      <div class="lock-badge" id="lockBadge">🔒 Locked until Dec 25</div>
+    </div>
+
+    <p class="status-text" id="statusText">hindi pa ngani pwede HAHAHA.</p>
+    <button class="open-btn" id="openBtn" type="button">🎁 Open Gift</button>
+
+    <div class="owner-box" id="ownerBox">
+      <input id="ownerKeyInput" type="password" placeholder="Owner unlock code..." />
+      <button id="ownerUnlockBtn" type="button">Unlock as Owner</button>
+    </div>
+
+    <section class="letter-card" id="letterCard">
+      <h2>Merry Christmas!</h2>
+      <div class="letter-to" id="letterTo">To: Friends &amp; Family</div>
+      <p class="letter-body" id="letterBody"></p>
+
+      <div class="gallery" id="gallery">
+        <img src="./1796025845722.jpg" alt="Photo 1" />
+        <img src="./1796532679229.jpg" alt="Photo 2" />
+        <img src="./1797327080793.jpg" alt="Photo 3" />
+        <img src="./1797513813250.jpg" alt="Photo 4" />
+        <img class="span-2" src="./Messenger_creation_D9B4F484-A8E0-4646-8768-49FE481399D1.webp" alt="Photo 5" />
+      </div>
+
+      <div class="letter-from" id="letterFrom">- From Jared</div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Preview" />
+  </div>
+
+  <script>
+    const CONFIG = {
+      targetISO: "2026-12-25T00:00:00+08:00",
+      ownerKey: "damonvxx",
+      bgMusic: "./bg.mp3",
+      giftMusic: "./gift.mp3",
+      to: "To: my pr’tty baby, sierra",
+      message: "Merry Christmas po!\n\nThank you baby sa lahat lahat ha, sa mga time na kausap at kalaro kita, sobrang saya ko na nakilala kita at ako pinili mo, hinding hindi ako nagsisisi na ikaw pinili ko, sana po hindi ka mapagod sakin kahit na ganto ugali ko mahirap i-handle, sorry sa mga pagkakataon na parang ang dali lang sakin bitawan ka pero to be honest po hindi ko kaya sadyang nadadala lang ako sa emotion ko po, hindi ko ma-imagine na sasaya ka sa iba, ang kakapal naman ng mukha nila, hanap sila iba akin ka eh, thank you so much babyyy mahal na mahal po kita mwaaaahhhhhhh, Merry Christmas po ulit enjoy po ha, always lang po akong andito 😗.",
+      from: "- From Damon"
+    };
+
+    const TARGET_TIME = new Date(CONFIG.targetISO).getTime();
+    const OWNER_STORAGE_KEY = "xmas_owner_unlocked_2026";
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minsEl = document.getElementById("minutes");
+    const secsEl = document.getElementById("seconds");
+    const giftStage = document.getElementById("giftStage");
+    const lockBadge = document.getElementById("lockBadge");
+    const statusText = document.getElementById("statusText");
+    const openBtn = document.getElementById("openBtn");
+    const letterCard = document.getElementById("letterCard");
+    const countdownLabel = document.getElementById("countdownLabel");
+    const ownerKeyInput = document.getElementById("ownerKeyInput");
+    const ownerUnlockBtn = document.getElementById("ownerUnlockBtn");
+    const ownerBox = document.getElementById("ownerBox");
+    const audioBtn = document.getElementById("audioBtn");
+
+    document.getElementById("letterTo").textContent = CONFIG.to;
+    document.getElementById("letterBody").textContent = CONFIG.message;
+    document.getElementById("letterFrom").textContent = CONFIG.from;
+
+    // Dual Audio Setup
+    const bgAudio = new Audio(CONFIG.bgMusic);
+    const giftAudio = new Audio(CONFIG.giftMusic);
+    bgAudio.loop = true;
+    giftAudio.loop = true;
+    bgAudio.volume = 0.45;
+    giftAudio.volume = 0.75;
+
+    let activeTrack = "bg";
+    let muted = false;
+    let bgStarted = false;
+
+    function syncAudioBtn() {
+      if (muted) {
+        audioBtn.textContent = "🔇 Muted";
+      } else {
+        audioBtn.textContent = activeTrack === "gift" ? "🎁 Gift Audio" : "🔊 BG Audio";
+      }
+    }
+
+    function playTrack(track) {
+      activeTrack = track;
+      if (muted) {
+        bgAudio.pause();
+        giftAudio.pause();
+        syncAudioBtn();
+        return;
+      }
+      if (track === "bg") {
+        giftAudio.pause();
+        bgAudio.play().then(() => { bgStarted = true; }).catch(() => {});
+      } else {
+        bgAudio.pause();
+        giftAudio.currentTime = 0;
+        giftAudio.play().catch(() => {});
+      }
+      syncAudioBtn();
+    }
+
+    function unlockBgOnce() {
+      if (bgStarted || opened || muted) return;
+      playTrack("bg");
+    }
+    window.addEventListener("pointerdown", unlockBgOnce, { once: true });
+    window.addEventListener("keydown", unlockBgOnce, { once: true });
+
+    audioBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      if (muted) {
+        bgAudio.pause();
+        giftAudio.pause();
+      } else {
+        const target = opened ? "gift" : "bg";
+        if (target === "bg") bgAudio.play().catch(() => {});
+        else giftAudio.play().catch(() => {});
+      }
+      syncAudioBtn();
+    });
+
+    let timeUnlocked = false;
+    let ownerUnlocked = false;
+    let opened = false;
+
+    const urlOwner = new URLSearchParams(window.location.search).get("owner");
+    if (urlOwner && urlOwner === CONFIG.ownerKey) {
+      ownerUnlocked = true;
+      localStorage.setItem(OWNER_STORAGE_KEY, "1");
+    } else if (localStorage.getItem(OWNER_STORAGE_KEY) === "1") {
+      ownerUnlocked = true;
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function refreshLockUI() {
+      const canOpen = timeUnlocked || ownerUnlocked;
+      if (canOpen) {
+        giftStage.classList.remove("locked");
+        lockBadge.textContent = ownerUnlocked && !timeUnlocked ? "🔓 Unlocked" : "🎉 Ready to Open!";
+        if (!opened) {
+          statusText.textContent = "oh ayan, pwede na HAHAHA!";
+          openBtn.classList.add("show");
+        }
+        if (ownerUnlocked) ownerBox.style.display = "none";
+      } else {
+        giftStage.classList.add("locked");
+        lockBadge.textContent = "🔒 Locked until Dec 25";
+        if (!opened) {
+          statusText.textContent = "maghintay ka baby, hindi mo pa mabubuksan yan kasi hindi pa pasko HAHAHA";
+          openBtn.classList.remove("show");
+        }
+      }
+    }
+
+    function updateCountdown() {
+      const diff = TARGET_TIME - Date.now();
+      if (diff <= 0) {
+        timeUnlocked = true;
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minsEl.textContent = "00";
+        secsEl.textContent = "00";
+        countdownLabel.textContent = "🎄 It's Christmas!";
+        refreshLockUI();
+        return;
+      }
+
+      daysEl.textContent = pad(Math.floor(diff / (1000 * 60 * 60 * 24)));
+      hoursEl.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
+      minsEl.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
+      secsEl.textContent = pad(Math.floor((diff / 1000) % 60));
+      refreshLockUI();
+    }
+
+    function tryOpenGift() {
+      if (!(timeUnlocked || ownerUnlocked)) {
+        giftStage.classList.remove("shake");
+        void giftStage.offsetWidth;
+        giftStage.classList.add("shake");
+        statusText.textContent = "🔒 antay ngani, hindi pa pasko HAHAHA";
+        return;
+      }
+      if (opened) return;
+      opened = true;
+      giftStage.classList.add("opened");
+      openBtn.classList.remove("show");
+      lockBadge.textContent = "Opened 🎁";
+      statusText.textContent = "Merry Christmas!";
+      letterCard.classList.add("show");
+      playTrack("gift");
+    }
+
+    ownerUnlockBtn.addEventListener("click", () => {
+      if (ownerKeyInput.value.trim() === CONFIG.ownerKey) {
+        ownerUnlocked = true;
+        localStorage.setItem(OWNER_STORAGE_KEY, "1");
+        ownerKeyInput.value = "";
+        refreshLockUI();
+      } else {
+        statusText.textContent = "❌ Invalid!.";
+      }
+    });
+
+    giftStage.addEventListener("click", tryOpenGift);
+    openBtn.addEventListener("click", tryOpenGift);
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    document.querySelectorAll("#gallery img").forEach((img) => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add("show");
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Snowfall
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(130, Math.floor((canvas.width * canvas.height) / 11000));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.6 + 1,
+        vy: Math.random() * 1.1 + 0.45,
+        vx: Math.random() * 0.5 - 0.25,
+        a: Math.random() * 0.6 + 0.35
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
+        if (f.y > canvas.height) { f.y = -8; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    draw();
+  </script>
+</body>
+</html>
