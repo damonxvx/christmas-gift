@@ -62,22 +62,6 @@
       z-index: 1;
     }
 
-    .music-btn {
-      position: fixed;
-      top: 38px;
-      right: 16px;
-      z-index: 10;
-      background: rgba(13, 24, 34, 0.88);
-      border: 1px solid var(--border);
-      color: var(--gold);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-    }
-
     .container {
       position: relative;
       z-index: 3;
@@ -376,7 +360,6 @@
   </div>
 
   <canvas id="snow"></canvas>
-  <button class="music-btn" id="musicBtn" type="button">🎵 Play Music</button>
 
   <main class="container">
     <div class="countdown-box">
@@ -526,7 +509,6 @@
       lockBadge.textContent = "Opened 🎁";
       statusText.textContent = "Merry Christmas!";
       letterCard.classList.add("show");
-      if (!isPlaying) toggleMusic();
     }
 
     ownerUnlockBtn.addEventListener("click", () => {
@@ -556,53 +538,6 @@
 
     setInterval(updateCountdown, 1000);
     updateCountdown();
-
-    // Built-in Christmas Music (Web Audio)
-    const musicBtn = document.getElementById("musicBtn");
-    let audioCtx = null;
-    let isPlaying = false;
-    let musicTimer = null;
-    const melody = [
-      [261.63, 1], [349.23, 1], [349.23, 0.5], [392.00, 0.5], [349.23, 0.5], [329.63, 0.5], [293.66, 1], [293.66, 1],
-      [293.66, 1], [392.00, 1], [392.00, 0.5], [440.00, 0.5], [392.00, 0.5], [349.23, 0.5], [329.63, 1], [261.63, 1],
-      [261.63, 1], [440.00, 1], [440.00, 0.5], [466.16, 0.5], [440.00, 0.5], [392.00, 0.5], [349.23, 1], [293.66, 1],
-      [261.63, 0.5], [261.63, 0.5], [293.66, 1], [392.00, 1], [329.63, 1], [349.23, 2]
-    ];
-    let noteIdx = 0;
-
-    function playNextNote() {
-      if (!isPlaying || !audioCtx) return;
-      const [freq, beats] = melody[noteIdx];
-      const dur = beats * 0.42;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur + 0.02);
-      noteIdx = (noteIdx + 1) % melody.length;
-      musicTimer = setTimeout(playNextNote, dur * 1000);
-    }
-
-    function toggleMusic() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (isPlaying) {
-        isPlaying = false;
-        clearTimeout(musicTimer);
-        musicBtn.textContent = "🎵 Play Music";
-      } else {
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        isPlaying = true;
-        musicBtn.textContent = "🔇 Mute Music";
-        playNextNote();
-      }
-    }
-    musicBtn.addEventListener("click", toggleMusic);
 
     // Snowfall
     const canvas = document.getElementById("snow");
